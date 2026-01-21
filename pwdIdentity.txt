@@ -1,0 +1,366 @@
+using Dishhome.InventoryManagement.Domain;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using static System.Net.Mime.MediaTypeNames;
+namespace Dishhome.InventoryManagement.Persistance;
+public static class SeedData
+{
+    /// <summary>
+    /// Seed necessary static data during project startup
+    /// </summary>
+    /// <param name="context">InventoryMangementDbContext</param>
+    /// <returns></returns>
+    public static async Task InitializeAsync(InventoryManagementDbContext context, UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
+    {
+        await context.Database.MigrateAsync();
+        if (!context.WarehouseCategories.Any())
+        {
+            await context.WarehouseCategories.AddRangeAsync
+                (
+                    new WarehouseCategory { Id = Guid.NewGuid(), Name = "DMN Main" },
+                    new WarehouseCategory { Id = Guid.NewGuid(), Name = "DMN Regional" },
+                    new WarehouseCategory { Id = Guid.NewGuid(), Name = "Vendor" }
+                );
+            await context.SaveChangesAsync();
+        }
+
+        if (!roleManager.Roles.Any())
+        {
+            string[] roles = { "Admin", "ISPTeam", "Finance", "Store", "Procrument", "RTL", "Vendor", "Employee", "Vendor" };
+            foreach (var role in roles)
+            {
+                await roleManager.CreateAsync(new IdentityRole(role));
+            }
+        }
+
+        if (!userManager.Users.Any())
+        {
+            var user = new ApplicationUser(
+                        userName: "iuser@dishhome.com.np",
+                        email: "iuser@dishhome.com.np"
+                    );
+            var result = await userManager.CreateAsync(user, "Pa$$w0rd");
+            if (result.Succeeded)
+            {
+                await userManager.AddToRolesAsync(user, new List<string> { "Admin", "Employee" });
+            }
+        }
+
+        if (!context.MaterialCategories.Any())
+        {
+            await context.MaterialCategories.AddRangeAsync
+              (
+                  new MaterialCategory { Id = Guid.Parse("11111111-1111-1111-1111-111111111111"), Name = "ISP-Material", InternalId = 1 },
+                  new MaterialCategory { Id = Guid.Parse("22222222-2222-2222-2222-222222222222"), Name = "DTH-Material", InternalId = 2 },
+                  new MaterialCategory { Id = Guid.Parse("33333333-3333-3333-3333-333333333333"), Name = "Other-Material", InternalId = 3 },
+                  new MaterialCategory { Id = Guid.Parse("44444444-4444-4444-4444-444444444444"), Name = "MSO-Material", InternalId = 4 }
+              );
+            await context.SaveChangesAsync();
+        }
+
+        if (!context.MaterialSubCategories.Any())
+        {
+            await context.MaterialSubCategories.AddRangeAsync
+            (
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "ACCESSORIES FOR PCB",
+                InternalId = 9,
+                MaterialCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111111")
+            },
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "ACTIVE MATERIALS",
+                InternalId = 3,
+                MaterialCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111111")
+            },
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "ANTENNA ACCESSORIES",
+                InternalId = 12,
+                MaterialCategoryId = Guid.Parse("22222222-2222-2222-2222-222222222222")
+            },
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "CPE-DTH ITEMS",
+                InternalId = 10,
+                MaterialCategoryId = Guid.Parse("22222222-2222-2222-2222-222222222222")
+            },
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "CPE-ISP MATERIALS",
+                InternalId = 16,
+                MaterialCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111111")
+            },
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "DSR Components Parts",
+                InternalId = 6,
+                MaterialCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111111")
+            },
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "DTH-MATERIALS",
+                InternalId = 13,
+                MaterialCategoryId = Guid.Parse("22222222-2222-2222-2222-222222222222")
+            },
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "ELECTRICAL ITEMS",
+                InternalId = 1,
+                MaterialCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111111")
+            },
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "ISP-MATERIAL Other",
+                InternalId = 8,
+                MaterialCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111111")
+            },
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "MDU Accessories",
+                InternalId = 11,
+                MaterialCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111111")
+            },
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "OTHERS",
+                InternalId = 5,
+                MaterialCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111111")
+            },
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "PASSIVE MATERIALS",
+                InternalId = 2,
+                MaterialCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111111")
+            },
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "PRABHU STOCK",
+                InternalId = 101,
+                MaterialCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111111")
+            },
+            new MaterialSubCategory
+            {
+                Id = Guid.NewGuid(),
+                Name = "SPARE PARTS",
+                InternalId = 7,
+                MaterialCategoryId = Guid.Parse("11111111-1111-1111-1111-111111111111")
+            });
+            await context.SaveChangesAsync();
+        }
+
+        if (!context.Units.Any())
+        {
+            await context.Units.AddRangeAsync
+              (
+                new Unit { Id = Guid.NewGuid(), Name = "Bottle", InternalId = 8 },
+                new Unit { Id = Guid.NewGuid(), Name = "Box", InternalId = 12 },
+                new Unit { Id = Guid.NewGuid(), Name = "Drum", InternalId = 19 },
+                new Unit { Id = Guid.NewGuid(), Name = "Feet", InternalId = 20 },
+                new Unit { Id = Guid.NewGuid(), Name = "Job", InternalId = 21 },
+                new Unit { Id = Guid.NewGuid(), Name = "Kg", InternalId = 9 },
+                new Unit { Id = Guid.NewGuid(), Name = "Lot", InternalId = 18 },
+                new Unit { Id = Guid.NewGuid(), Name = "Ltr", InternalId = 11 },
+                new Unit { Id = Guid.NewGuid(), Name = "Month", InternalId = 7 },
+                new Unit { Id = Guid.NewGuid(), Name = "Meter", InternalId = 3 },
+                new Unit { Id = Guid.NewGuid(), Name = "Nos", InternalId = 2 },
+                new Unit { Id = Guid.NewGuid(), Name = "Pair", InternalId = 14 },
+                new Unit { Id = Guid.NewGuid(), Name = "Pcs", InternalId = 4 },
+                new Unit { Id = Guid.NewGuid(), Name = "Pkt", InternalId = 6 },
+                new Unit { Id = Guid.NewGuid(), Name = "RM", InternalId = 17 },
+                new Unit { Id = Guid.NewGuid(), Name = "Roll", InternalId = 5 },
+                new Unit { Id = Guid.NewGuid(), Name = "Rim", InternalId = 13 },
+                new Unit { Id = Guid.NewGuid(), Name = "Sack", InternalId = 22 },
+                new Unit { Id = Guid.NewGuid(), Name = "Set", InternalId = 1 },
+                new Unit { Id = Guid.NewGuid(), Name = "Unit", InternalId = 23 },
+                new Unit { Id = Guid.NewGuid(), Name = "Yrs", InternalId = 10 },
+                new Unit { Id = Guid.NewGuid(), Name = "Sq.Feet", InternalId = 15 }
+              );
+            await context.SaveChangesAsync();
+        }
+
+        if (!context.Departments.Any())
+        {
+            await context.Departments.AddRangeAsync
+                (
+                    new Department { Id = Guid.NewGuid(), Name = "Accounts & Finance", InternalId = 5 },
+                    new Department { Id = Guid.NewGuid(), Name = "After Sales", InternalId = 6 },
+                    new Department { Id = Guid.NewGuid(), Name = "Computer Support", InternalId = 4 },
+                    new Department { Id = Guid.NewGuid(), Name = "Enterprise", InternalId = 204 },
+                    new Department { Id = Guid.NewGuid(), Name = "Executives", InternalId = 167 },
+                    new Department { Id = Guid.NewGuid(), Name = "HR & Administration", InternalId = 9 },
+                    new Department { Id = Guid.NewGuid(), Name = "ISP", InternalId = 202 },
+                    new Department { Id = Guid.NewGuid(), Name = "IT & SMS", InternalId = 2 },
+                    new Department { Id = Guid.NewGuid(), Name = "Marketing", InternalId = 21 },
+                    new Department { Id = Guid.NewGuid(), Name = "Prabhu", InternalId = 203 },
+                    new Department { Id = Guid.NewGuid(), Name = "Sales", InternalId = 15 },
+                    new Department { Id = Guid.NewGuid(), Name = "Service Center", InternalId = 11 },
+                    new Department { Id = Guid.NewGuid(), Name = "Technical Operation", InternalId = 1 }
+                );
+            await context.SaveChangesAsync();
+        }
+
+
+        if (!context.MaterialTypes.Any())
+        {
+            await context.MaterialTypes.AddRangeAsync(
+                new MaterialType { Id = Guid.Parse("11111111-1111-1111-1111-111111111111"), Name = "Description" },
+                new MaterialType { Id = Guid.Parse("22222222-2222-2222-2222-222222222222"), Name = "Discount" },
+                new MaterialType { Id = Guid.Parse("33333333-3333-3333-3333-333333333333"), Name = "Inventory Item" },
+                new MaterialType { Id = Guid.Parse("44444444-4444-4444-4444-444444444444"), Name = "Item Group" },
+                new MaterialType { Id = Guid.Parse("55555555-5555-5555-5555-555555555555"), Name = "Kit/Package" },
+                new MaterialType { Id = Guid.Parse("66666666-6666-6666-6666-666666666666"), Name = "Markup" },
+                new MaterialType { Id = Guid.Parse("77777777-7777-7777-7777-777777777777"), Name = "NonInventory Item" },
+                new MaterialType { Id = Guid.Parse("88888888-8888-8888-8888-888888888888"), Name = "Other Charges" },
+                new MaterialType { Id = Guid.Parse("99999999-9999-9999-9999-999999999999"), Name = "Payment" },
+                new MaterialType { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), Name = "Service" }
+            );
+            await context.SaveChangesAsync();
+        }
+
+        if (!context.MaterialSubTypes.Any())
+        {
+            await context.MaterialSubTypes.AddRangeAsync
+            (
+                // Inventory Item
+                new MaterialSubType
+                {
+                    Id = Guid.Parse("b1111111-1111-1111-1111-111111111111"),
+                    Name = "Lot Numbered",
+                    MaterialTypeId = Guid.Parse("33333333-3333-3333-3333-333333333333")
+                },
+                new MaterialSubType
+                {
+                    Id = Guid.Parse("b2222222-2222-2222-2222-222222222222"),
+                    Name = "Serialized",
+                    MaterialTypeId = Guid.Parse("33333333-3333-3333-3333-333333333333")
+                },
+
+                // NonInventory Item
+                new MaterialSubType
+                {
+                    Id = Guid.Parse("b3333333-3333-3333-3333-333333333333"),
+                    Name = "For Purchase",
+                    MaterialTypeId = Guid.Parse("77777777-7777-7777-7777-777777777777")
+                },
+                new MaterialSubType
+                {
+                    Id = Guid.Parse("b4444444-4444-4444-4444-444444444444"),
+                    Name = "For Resale",
+                    MaterialTypeId = Guid.Parse("77777777-7777-7777-7777-777777777777")
+                },
+                new MaterialSubType
+                {
+                    Id = Guid.Parse("b5555555-5555-5555-5555-555555555555"),
+                    Name = "For Sale",
+                    MaterialTypeId = Guid.Parse("77777777-7777-7777-7777-777777777777")
+                },
+
+                // Other Charges
+                new MaterialSubType
+                {
+                    Id = Guid.Parse("b6666666-6666-6666-6666-666666666666"),
+                    Name = "For Purchase",
+                    MaterialTypeId = Guid.Parse("88888888-8888-8888-8888-888888888888")
+                },
+                new MaterialSubType
+                {
+                    Id = Guid.Parse("b7777777-7777-7777-7777-777777777777"),
+                    Name = "For Resale",
+                    MaterialTypeId = Guid.Parse("88888888-8888-8888-8888-888888888888")
+                },
+                new MaterialSubType
+                {
+                    Id = Guid.Parse("b8888888-8888-8888-8888-888888888888"),
+                    Name = "For Sale",
+                    MaterialTypeId = Guid.Parse("88888888-8888-8888-8888-888888888888")
+                },
+
+                // Service
+                new MaterialSubType
+                {
+                    Id = Guid.Parse("b9999999-9999-9999-9999-999999999999"),
+                    Name = "For Purchase",
+                    MaterialTypeId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+                },
+                new MaterialSubType
+                {
+                    Id = Guid.Parse("baaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+                    Name = "For Resale",
+                    MaterialTypeId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+                },
+                new MaterialSubType
+                {
+                    Id = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
+                    Name = "For Sale",
+                    MaterialTypeId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+                } 
+            );
+            await context.SaveChangesAsync();
+        }
+
+        if (!context.Classes.Any())
+        {
+            await context.Classes.AddRangeAsync
+            (
+                new Class { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), Name = "DTH", InternalId = 1},
+                new Class { Id = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"), Name = "ISP", InternalId = 2},
+                new Class { Id = Guid.Parse("cccccccc-cccc-cccc-cccc-cccccccccccc"), Name = "Data Center", InternalId = 10},
+                new Class { Id = Guid.Parse("dddddddd-dddd-dddd-dddd-dddddddddddd"), Name = "DTH-COMBO", InternalId = 9},
+                new Class { Id = Guid.Parse("eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"), Name = "ISP:Prabhu Asset", InternalId = 6},
+                new Class { Id = Guid.Parse("ffffffff-ffff-ffff-ffff-ffffffffffff"), Name = "ISP: SIM Asset", InternalId = 7},
+                new Class { Id = Guid.Parse("11111111-1111-1111-1111-111111111111"), Name = "IPTV", InternalId = 5},
+                new Class { Id = Guid.Parse("22222222-2222-2222-2222-222222222222"), Name = "MSO", InternalId = 3},
+                new Class { Id = Guid.Parse("33333333-3333-3333-3333-333333333333"), Name = "MSO: SIM TV - COMBO", InternalId = 8},
+                new Class { Id = Guid.Parse("44444444-4444-4444-4444-444444444444"), Name = "T2", InternalId = 4}
+            );
+            await context.SaveChangesAsync();
+        }
+
+        if (!context.RequisitionTypes.Any())
+        {
+            await context.RequisitionTypes.AddRangeAsync(
+                new RequisitionType { Id = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), Name = "General"},
+                new RequisitionType { Id = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"), Name = "General:Administration"},
+                new RequisitionType { Id = Guid.Parse("cccccccc-cccc-cccc-cccc-cccccccccccc"), Name = "General:International"},
+                new RequisitionType { Id = Guid.Parse("dddddddd-dddd-dddd-dddd-dddddddddddd"), Name = "General:Logistic"},
+                new RequisitionType { Id = Guid.Parse("eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"), Name = "General:Marketing"},
+                new RequisitionType { Id = Guid.Parse("ffffffff-ffff-ffff-ffff-ffffffffffff"), Name = "General:Normal"},
+                new RequisitionType { Id = Guid.Parse("11111111-1111-1111-1111-111111111111"), Name = "Project"}
+            );
+            await context.SaveChangesAsync();
+        }
+
+        if (!context.RequisitionApprovalStatuses.Any())
+        {
+            await context.RequisitionApprovalStatuses.AddRangeAsync
+            (
+                new RequisitionApprovalStatus { StatusName = "Pending" },
+                new RequisitionApprovalStatus { StatusName = "Approved" },
+                new RequisitionApprovalStatus { StatusName = "UnApproved" }
+            );
+            await context.SaveChangesAsync();
+        }
+    }
+}
+
+
